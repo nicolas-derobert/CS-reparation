@@ -12,7 +12,6 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Source+Sans+3:wght@400;600&family=Playfair+Display:wght@400&display=swap">
 <!--
   Gestion du stock – Service Client · École d'Horlogerie de Genève (CFPT)
-  Version 9.0 – décembre 2026 : simulateur d'atelier, bloc « Prochain plateau » (choix de la version V1 ou V2 et de l'état des carrures, avec aperçu du plateau).
   Version 8.0 – décembre 2026 : simulateur d'atelier sans horloge ni écoulement du temps (retour aux boutons « Livrer » et « Consommer », une livraison par mois) ;
   partie 2 : nouvel onglet « Quiz » (20 questions sur la gestion des stocks).
   Version 7.0 – décembre 2026 : simulateur d'atelier sur une année (traçabilité, obsolescence, personnages, sans stock de sécurité) ; situation 2 : fournisseur de joints-colle à utiliser dans les 6 mois ;
@@ -524,27 +523,6 @@ ul.score__detail{padding-left:1.2rem}
 ul.score__detail li{margin:.2rem 0}
 body[data-mode="mobile"] .qcm .choix__btn{flex-basis:100%}
 .page--fixe > *{animation:none}
-.prochain{display:flex;flex-direction:column;gap:.4rem;min-width:0;margin:0;padding:.45rem .55rem .55rem;border:1.5px solid var(--trait-moyen);border-radius:var(--r);background:var(--fond)}
-.prochain__titre{font-family:var(--f-titre);font-weight:500;font-size:.9rem;line-height:1.2;color:var(--texte)}
-.prochain__vue{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .6rem;min-width:0}
-.prochain__apercu{flex:0 0 5rem;aspect-ratio:122/52;display:flex}
-.prochain__apercu .plateau-svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
-.prochain__resume{display:flex;flex-direction:column;flex:1 1 3.9rem;min-width:0;margin:0;font-size:.82rem;line-height:1.3;color:var(--texte);white-space:nowrap}
-.prochain__resume b{font-family:var(--f-titre);font-weight:500;font-size:.92rem}
-.prochain__ko{color:var(--ko);font-weight:600}
-.prochain__choix{display:flex;flex-wrap:wrap;align-items:center;gap:.15rem .5rem;min-width:0}
-.prochain__lib{flex:0 0 3.5rem;font-size:.86rem;color:var(--texte-2)}
-.prochain__choix .segment{flex:1 1 6rem}
-.segment--2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--trait-moyen)}
-.segment--2 button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:0;background:var(--carte);color:var(--texte);padding:.25rem .4rem;min-height:2.25rem;font-family:var(--f-titre);font-weight:500;font-size:.92rem}
-.segment--2 button:hover{background:var(--bleu-pale);color:var(--bleu-texte)}
-.segment--2 button[aria-pressed="true"]{background:var(--bleu);color:var(--sur-bleu)}
-.segment--2 button[data-val="oui"][aria-pressed="true"]{background:var(--ko);color:var(--sur-etat)}
-.segment--2 button:disabled{opacity:.55}
-.pastille-v{flex:none;width:.85rem;height:.85rem;border-radius:2px;border:1px solid rgba(255,255,255,.75)}
-.pastille-v[data-v="1"]{background:#4E555D}
-.pastille-v[data-v="2"]{background:#254777}
-.pastille-ko{flex:none;width:.75rem;height:.75rem;border-radius:50%;background:#C8392B;border:1px solid rgba(255,255,255,.85)}
 .choix{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.7rem}
 .choix__btn{flex:1 1 12rem;min-height:3rem;padding:.6rem 1rem;border:1.5px solid var(--trait-moyen);border-radius:var(--r-lg);background:var(--carte);color:var(--texte);font-family:var(--f-titre);font-weight:500;font-size:1rem;text-align:center}
 .choix__btn:hover{border-color:var(--bleu);background:var(--bleu-pale)}
@@ -764,7 +742,7 @@ body[data-mode="mobile"] .phase__img{padding-left:.6rem} body[data-mode="mobile"
 
 <script type="application/json" id="donnees-stock">
 {
-  "version": "9.0",
+  "version": "8.0",
   "mention": "Données fictives – cas pédagogique EHG",
   "visuels": "couronne, joint, mouvement, aiguilles, huile, glace, ressort, pile (tout autre nom : sachet de pièces)",
   "rotationCible": 1.5,
@@ -953,7 +931,7 @@ body[data-mode="mobile"] .phase__img{padding-left:.6rem} body[data-mode="mobile"
 <footer class="pied">
   <div>
     <p>École d'Horlogerie de Genève – CFPT</p>
-    <p>Service Client · Gestion du stock · version 9.0 · décembre 2026</p>
+    <p>Service Client · Gestion du stock · version 8.0 · décembre 2026</p>
     <p>Articles, prix et ventes : données fictives. Document élaboré avec l'assistance d'outils d'intelligence artificielle.</p>
   </div>
   <span class="mil" aria-hidden="true">1824</span>
@@ -2921,17 +2899,10 @@ function pageAtelier(){
           <p class="bulle" id="bulle-a"></p>
           <div class="emplacement" id="slot-depot"><span class="emplacement__lib">Dépôt (sortie)</span><div class="emplacement__plateau"></div></div>
           <div class="poste__actions">
-            ${J ? '' : `<div class="prochain" role="group" aria-labelledby="at-lib-prochain">
-              <span class="prochain__titre" id="at-lib-prochain">Prochain plateau</span>
-              <div class="prochain__vue"><div class="prochain__apercu" id="at-apercu" aria-hidden="true"></div><p class="prochain__resume" id="at-prochain-resume" aria-live="polite"></p></div>
-              <div class="prochain__choix"><span class="prochain__lib" id="at-lib-version">Version</span>
-                <div class="segment segment--2" role="group" aria-labelledby="at-lib-version">${[1, 2].map(n => `<button type="button" data-action="at-version" data-val="${n}" aria-pressed="false"><i class="pastille-v" data-v="${n}"></i>V${n}</button>`).join('')}</div></div>
-              <div class="prochain__choix"><span class="prochain__lib" id="at-lib-defaut">Défaut</span>
-                <div class="segment segment--2" role="group" aria-labelledby="at-lib-defaut">
-                  <button type="button" data-action="at-defaut" data-val="non" aria-pressed="false" title="20 carrures conformes">Non</button>
-                  <button type="button" data-action="at-defaut" data-val="oui" aria-pressed="false" title="1 carrure défectueuse dans le plateau"><i class="pastille-ko"></i>Oui</button></div></div>
-            </div>`}
             <button type="button" class="btn btn--plein" data-action="at-produire" id="at-produire">${ICO.plus}Livrer<small id="at-produire-mois"></small></button>
+            ${J ? '' : `<div class="actions actions--serre">
+              <button type="button" class="btn btn--sec btn--petit" data-action="at-version" id="at-version" title="Version des prochaines carrures"></button>
+              <button type="button" class="btn btn--sec btn--petit" data-action="at-defaut" id="at-defaut" title="Placer une carrure défectueuse dans le prochain plateau"></button></div>`}
           </div>
         </div>
         <div class="zone-stock" id="zone-stock">
@@ -3118,15 +3089,8 @@ function majControlesAt(){
   if (!bloque) $('#at-produire-mois').textContent = 'Livraison ' + deMois(A.t + 1);
   ['#at-situation', '[data-action="at-charger"]'].forEach(s => { const b = $(s); if (b) b.disabled = bloque; });
   $$('[data-action="at-mode"]').forEach(b => { b.disabled = bloque; b.setAttribute('aria-pressed', b.dataset.val === A.mode ? 'true' : 'false'); });
-  // prochain plateau à livrer : version, état des carrures, aperçu
-  $$('[data-action="at-version"]').forEach(b => { b.disabled = bloque; b.setAttribute('aria-pressed', +b.dataset.val === A.version ? 'true' : 'false'); });
-  $$('[data-action="at-defaut"]').forEach(b => { b.disabled = bloque; b.setAttribute('aria-pressed', (b.dataset.val === 'oui') === !!A.defautSuivant ? 'true' : 'false'); });
-  const ap = $('#at-apercu');
-  if (ap && !bloque){
-    const pp = {id:A.compteur, version:A.version, defaut:!!A.defautSuivant, produit:'carrure'};
-    ap.innerHTML = svgPlateauReel(pp, {etiquette:true, texte:refP(pp)});
-    $('#at-prochain-resume').innerHTML = `<b>${refP(pp)} · V${A.version}</b><span${A.defautSuivant ? ' class="prochain__ko"' : ''}>${A.defautSuivant ? '1 défaut' : 'Sans défaut'}</span>`;
-  }
+  const vb = $('#at-version'); if (vb){ vb.disabled = bloque; vb.innerHTML = `Version V${A.version}`; vb.setAttribute('aria-pressed', A.version === 2 ? 'true' : 'false'); }
+  const db = $('#at-defaut'); if (db){ db.disabled = bloque; db.innerHTML = A.defautSuivant ? `${ICO.alerte}Défaut : oui` : 'Défaut : non'; db.classList.toggle('btn--danger', A.defautSuivant); }
 }
 function majIndicateursAt(){
   const A = S.atelier, z = $('#at-kpis'); if (!z) return;
@@ -3264,8 +3228,8 @@ function actionAtelier(act, t){
     messageAt('info', `Mode ${A.mode.toUpperCase()}. Même stock, autre ordre de sortie${s ? ` : le ${nomU(A)} ${refP(s)} sortira en premier` : ''}.`);
     majAtelier({reset:true}); return;
   }
-  if (act === 'at-version'){ A.version = +t.dataset.val === 2 ? 2 : 1; majControlesAt(); return; }
-  if (act === 'at-defaut'){ A.defautSuivant = t.dataset.val === 'oui'; majControlesAt(); return; }
+  if (act === 'at-version'){ A.version = A.version === 1 ? 2 : 1; majControlesAt(); return; }
+  if (act === 'at-defaut'){ A.defautSuivant = !A.defautSuivant; majControlesAt(); return; }
   if (act === 'at-charger'){ atelierInit($('#at-situation').value); rendre(false); return; }
 }
 
